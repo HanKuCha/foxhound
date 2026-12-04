@@ -578,7 +578,8 @@ namespace Foxhound
         public bool Live;   // takes effect at once, in a running game
         public Opt(string group, string key, string label, bool live, string otherwise, string[] values, string[] names, string hint)
         {
-            Group = group; Key = key; Label = label; Live = live; Otherwise = otherwise; Values = values; Names = names; Hint = hint;
+            Group = group; Key = key; Label = Loc.T(label); Live = live; Otherwise = otherwise; Values = values;
+            Names = Loc.T(names); Hint = Loc.T(hint);
         }
 
         public string NameOf(string value)
@@ -1068,21 +1069,21 @@ namespace Foxhound
             Func<string, Opt> opt = delegate(string key) { return Array.Find(options, delegate(Opt o) { return o.Key == key; }); };
             string res = s.Get("resolution", "1440");
             string why = ValueWhy(s, card, "resolution", res);
-            if (why != null) lost.Add((res == "1440" ? "1440p output" : "3440x1440 output") + ": " + Lower(why) + " (the game's own 4K output instead)");
+            if (why != null) lost.Add(Loc.T(res == "1440" ? "1440p output" : "3440x1440 output") + Loc.T(": ") + Loc.T(Lower(why)) + Loc.T(" (the game's own 4K output instead)"));
             string dlss = s.Get("dlss", "balanced");
             why = DlssWhy(s, card);
             // (A card that has no DLSS at all is not told about it each time.)
-            if (dlss != "off" && why != null && !(card.Gb > 0 && !card.Nvidia)) lost.Add("DLSS " + Short(opt("dlss").NameOf(dlss)) + ": " + Lower(why));
+            if (dlss != "off" && why != null && !(card.Gb > 0 && !card.Nvidia)) lost.Add("DLSS " + Loc.T(Short(opt("dlss").NameOf(dlss))) + Loc.T(": ") + Loc.T(Lower(why)));
             why = FsrWhy(s);
-            if (s.Get("fsr", "off") != "off" && why != null && !DlssOn(s, card)) lost.Add("FSR upscaling: " + Lower(why));
+            if (s.Get("fsr", "off") != "off" && why != null && !DlssOn(s, card)) lost.Add(Loc.T("FSR upscaling: ") + Loc.T(Lower(why)));
             string fg = s.Get("framegen", "0");
             why = ValueWhy(s, card, "framegen", fg);
-            if (why != null) lost.Add("Frame generation " + Short(opt("framegen").NameOf(fg)) + ": " + Lower(why));
+            if (why != null) lost.Add(Loc.T("Frame generation ") + Loc.T(Short(opt("framegen").NameOf(fg))) + Loc.T(": ") + Loc.T(Lower(why)));
             string fps = s.Get("fps", "title");
             why = ValueWhy(s, card, "fps", fps);
-            if (why != null) lost.Add(Short(opt("fps").NameOf(fps)) + ": " + Lower(why) + " (30 fps instead)");
-            if (s.Get("water", "light") == "nopatches" && RowWhy(s, card, "water") != null) lost.Add("Water without dark patches: " + Lower(RowWhy(s, card, "water")));
-            if (s.Get("ambient", "0.8") != "0.8" && !Profile.Loaded) lost.Add("Dark areas " + s.Get("ambient", "0.8") + ": " + Lower(ProfileStatus.Needed));
+            if (why != null) lost.Add(Loc.T(Short(opt("fps").NameOf(fps))) + Loc.T(": ") + Loc.T(Lower(why)) + Loc.T(" (30 fps instead)"));
+            if (s.Get("water", "light") == "nopatches" && RowWhy(s, card, "water") != null) lost.Add(Loc.T("Water without dark patches: ") + Loc.T(Lower(RowWhy(s, card, "water"))));
+            if (s.Get("ambient", "0.8") != "0.8" && !Profile.Loaded) lost.Add(Loc.T("Dark areas ") + s.Get("ambient", "0.8") + Loc.T(": ") + Loc.T(Lower(ProfileStatus.Needed)));
             return lost;
         }
 
@@ -1640,7 +1641,7 @@ namespace Foxhound
         public static Button Button(string text, bool accent)
         {
             Button b = new Button();
-            b.Text = text;
+            b.Text = Loc.T(text);
             b.FlatStyle = FlatStyle.Flat;
             b.FlatAppearance.BorderColor = accent ? Accent : Color.FromArgb(70, 75, 88);
             b.BackColor = accent ? Accent : Panel;
@@ -1653,7 +1654,7 @@ namespace Foxhound
         public static Label Label(string text, Font font, Color color)
         {
             Label l = new Label();
-            l.Text = text; l.Font = font; l.ForeColor = color; l.BackColor = Color.Transparent; l.AutoSize = true;
+            l.Text = Loc.T(text); l.Font = font; l.ForeColor = color; l.BackColor = Color.Transparent; l.AutoSize = true;
             return l;
         }
     }
@@ -1687,7 +1688,7 @@ namespace Foxhound
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog())
                 {
-                    d.Description = description;
+                    d.Description = Loc.T(description);
                     d.ShowNewFolderButton = newFolder;
                     if (Directory.Exists(Chosen)) d.SelectedPath = Chosen;
                     if (d.ShowDialog(this) == DialogResult.OK) box.Text = d.SelectedPath;
@@ -1837,7 +1838,7 @@ namespace Foxhound
             string why = Settings.RowWhy(store, card, o.Key);
             string valueWhy = why == null ? Settings.ValueWhy(store, card, o.Key, store.Get(o.Key, o.Otherwise)) : null;
             string lead = why != null ? why + ". " : valueWhy != null ? "Your choice does not apply now: " + Settings.Lower(valueWhy) + ". " : "";
-            Hint.Text = o.Label + ": " + lead + o.Hint;
+            Hint.Text = Loc.T(o.Label) + ": " + Loc.T(lead) + Loc.T(o.Hint);
         }
 
         void OnPick(object sender, EventArgs e)
@@ -1942,8 +1943,8 @@ namespace Foxhound
 
         public void Show_(string stageText, string detailText, int done, int total)
         {
-            stage.Text = stageText;
-            detail.Text = detailText;
+            stage.Text = Loc.T(stageText);
+            detail.Text = Loc.T(detailText);
             if (total > 0 && done >= 0)
             {
                 bar.Style = ProgressBarStyle.Continuous;
@@ -2305,7 +2306,7 @@ namespace Foxhound
         void Count()
         {
             int n = panel.WaitingForRestart();
-            waiting.Text = n == 0 ? "" : n == 1 ? "1 changed setting takes effect after a restart of the game." : n + " changed settings take effect after a restart of the game.";
+            waiting.Text = n == 0 ? "" : n == 1 ? Loc.T("1 changed setting takes effect after a restart of the game.") : string.Format(Loc.T("{0} changed settings take effect after a restart of the game."), n);
         }
 
         public void Refill() { panel.Fill(); Count(); }
@@ -2413,7 +2414,7 @@ namespace Foxhound
             y += panel.Height + 10;
             rec.Click += delegate
             {
-                if (Recommended.Ask(this, store, card, false, null)) { panel.Fill(); status.Text = "The recommended settings are set."; Fire(); }
+                if (Recommended.Ask(this, store, card, false, null)) { panel.Fill(); status.Text = Loc.T("The recommended settings are set."); Fire(); }
             };
             Theme.Section(scroll, "Folders", x, y, w);
             y += 36;
@@ -2466,7 +2467,7 @@ namespace Foxhound
             status.AutoSize = false; status.Location = new Point(x, scrollH + 76); status.Size = new Size(w - 350, 44);
             Button shortcut = Theme.Button("Desktop shortcut", false);
             shortcut.Location = new Point(x + w + bar - 340, scrollH + 80); shortcut.Width = 150;
-            shortcut.Click += delegate { status.Text = MainForm.MakeShortcut(main.Here) ? "A shortcut to this launcher is on the desktop." : "The shortcut could not be made."; };
+            shortcut.Click += delegate { status.Text = MainForm.MakeShortcut(main.Here) ? Loc.T("A shortcut to this launcher is on the desktop.") : Loc.T("The shortcut could not be made."); };
             Button done = Theme.Button("Done", true);
             done.Location = new Point(x + w + bar - 180, scrollH + 80); done.Width = 180;
             done.Click += delegate { Close(); };
@@ -2580,8 +2581,8 @@ namespace Foxhound
         // player picks one, the same with `--delete`. The data folder (the saves) is never touched.
         void CleanUpCaches()
         {
-            if (main.Busy) { status.Text = "Close the game first."; return; }
-            if (!File.Exists(main.Victory)) { status.Text = "victory.exe is not beside this launcher. Keep the files of the release together."; return; }
+            if (main.Busy) { status.Text = Loc.T("Close the game first."); return; }
+            if (!File.Exists(main.Victory)) { status.Text = Loc.T("victory.exe is not beside this launcher. Keep the files of the release together."); return; }
             Directory.CreateDirectory(Store.LogDir);
             string log = Path.Combine(Store.LogDir, "caches.log");
             SaveExtra();
@@ -2602,7 +2603,7 @@ namespace Foxhound
                         if (parts.Length == 3 && parts[0] == "total" && long.TryParse(parts[1], out a) && long.TryParse(parts[2], out b))
                             lock (size) { size[at] = a; count[at] = b; }
                     });
-                    if (listed != 0) { status.Text = "The caches could not be looked at (see caches.log under Logs)."; return; }
+                    if (listed != 0) { status.Text = Loc.T("The caches could not be looked at (see caches.log under Logs)."); return; }
                 }
             }
             finally { Cursor = Cursors.Default; }
@@ -2639,7 +2640,7 @@ namespace Foxhound
             finally { Cursor = Cursors.Default; }
             // The next Play translates the shaders again (its stamp says what was prepared).
             if (mode > 0) { try { File.Delete(Path.Combine(Store.Dir, "prepared.txt")); } catch (Exception) { } }
-            if (code != 0) { status.Text = "The caches could not be removed (see caches.log under Logs)."; return; }
+            if (code != 0) { status.Text = Loc.T("The caches could not be removed (see caches.log under Logs)."); return; }
             status.Text = "Freed " + Gb(freed[0]) + "." + (mode > 0 ? " The next Play prepares everything again." : "") +
                 (kept.Count > 0 ? " " + kept.Count + " item(s) were in use or read only and are kept (see caches.log)." : "");
         }
@@ -2753,7 +2754,7 @@ namespace Foxhound
             const int w = 640, x = 28, field = 110;
             Label head = Theme.Label("Foxhound", Theme.Head, Theme.Text);
             head.Location = new Point(x, 16);
-            Label version = Theme.Label("version " + Application.ProductVersion, Theme.Small, Theme.Dim);
+            Label version = Theme.Label(Loc.F("version {0}", Application.ProductVersion), Theme.Small, Theme.Dim);
             version.AutoSize = false; version.TextAlign = ContentAlignment.TopRight;
             version.Location = new Point(x + w - 220, 28); version.Size = new Size(220, 18);
             Label sub = Theme.Label("Runs Xbox Series games from a copy you own. No game files are included.", Theme.Small, Theme.Dim);
@@ -2861,7 +2862,7 @@ namespace Foxhound
             Shown += delegate
             {
                 if (!invalidStreamline) { FirstStart(); return; }
-                status.Text = "--streamline needs the unpacked SDK folder or the folder containing sl.interposer.dll.";
+                status.Text = Loc.T("--streamline needs the unpacked SDK folder or the folder containing sl.interposer.dll.");
                 if (playAtOnce) { Console.Error.WriteLine(status.Text); Environment.ExitCode = 1; Close(); }
             };
             FormClosing += delegate(object sender, FormClosingEventArgs e)
@@ -2889,8 +2890,8 @@ namespace Foxhound
             filling = true;
             string exe = store.Get("game_exe", "");
             bool haveGame = exe.Length > 0 && File.Exists(exe);
-            gameBox.Text = haveGame ? Path.GetDirectoryName(exe) : "(not chosen)";
-            gameNote.Text = haveGame ? "\u2713 Runs " + Path.GetFileName(exe) + "." : "Choose the folder of your copy of the game (the folder with its .exe).";
+            gameBox.Text = haveGame ? Path.GetDirectoryName(exe) : Loc.T("(not chosen)");
+            gameNote.Text = haveGame ? Loc.F("\u2713 Runs {0}.", Path.GetFileName(exe)) : Loc.T("Choose the folder of your copy of the game (the folder with its .exe).");
             gameNote.ForeColor = haveGame ? Theme.Good : Theme.Accent;
             ShowProfileRow();
             string preset = Presets.Current(store, card);
@@ -2910,34 +2911,34 @@ namespace Foxhound
         void ShowProfileRow()
         {
             ProfileStatus p = Settings.Profile;
-            loadProfile.Text = foundProfile != null ? "Install found profile" : p.Loaded ? "Load another..." : "Load title profile...";
+            loadProfile.Text = Loc.T(foundProfile != null ? "Install found profile" : p.Loaded ? "Load another..." : "Load title profile...");
             if (checking)
             {
-                profileState.Text = "Checking...";
+                profileState.Text = Loc.T("Checking...");
                 profileState.ForeColor = Theme.Dim;
                 return;
             }
             if (p.Loaded)
             {
-                profileState.Text = "\u2713 Loaded" + (p.ExeDiffers ? ", for another copy of the game's .exe" : "");
+                profileState.Text = Loc.T("\u2713 Loaded") + (p.ExeDiffers ? Loc.T(", for another copy of the game's .exe") : "");
                 profileState.ForeColor = p.ExeDiffers ? Theme.Accent : Theme.Good;
                 // What is wrong first; where it came from last (a long folder is cut, all of it in the tooltip).
                 List<string> notes = new List<string>();
-                if (p.ExeDiffers) notes.Add("Made for another copy of the game's .exe: its 1440p, DLSS/FSR and frame-rate patches are off; its shader fixes are used.");
+                if (p.ExeDiffers) notes.Add(Loc.T("Made for another copy of the game's .exe: its 1440p, DLSS/FSR and frame-rate patches are off; its shader fixes are used."));
                 if (p.Tables.StartsWith("missing:"))
                 {
                     List<string> missing = new List<string>(p.Tables.Substring(8).Split(','));
                     // The pipeline list is optional: without it the first start prepares less ahead.
                     if (missing.Remove("pipelines"))
-                        notes.Add("No pipeline list (pipelines.bin missing or damaged): the first start prepares fewer pipelines ahead, so it stutters more at first. Unpack the profile's archive again and press \"Load title profile...\".");
-                    if (missing.Count > 0) notes.Add("Its table file " + string.Join(",", missing) + " is missing: put it beside the profile.");
+                        notes.Add(Loc.T("No pipeline list (pipelines.bin missing or damaged): the first start prepares fewer pipelines ahead, so it stutters more at first. Unpack the profile's archive again and press \"Load title profile...\"."));
+                    if (missing.Count > 0) notes.Add(Loc.F("Its table file {0} is missing: put it beside the profile.", string.Join(",", missing)));
                 }
-                if (p.Bcpack == "missing") notes.Add("No bcpack-tables.bin: BCPack textures show flat grey. Put it beside the profile.");
+                if (p.Bcpack == "missing") notes.Add(Loc.T("No bcpack-tables.bin: BCPack textures show flat grey. Put it beside the profile."));
                 if (p.Output && !p.Canvas && store.Get("resolution", "1440") == "1440")
-                    notes.Add("An older profile: at 1440p it draws the HUD and menus larger than the console does. The profile handed out with this version keeps their size.");
-                if (p.Others.Length > 0) notes.Add(p.Others.Length + " other cop" + (p.Others.Length == 1 ? "y was" : "ies were") + " found and not used: " + string.Join("; ", p.Others) + ".");
+                    notes.Add(Loc.T("An older profile: at 1440p it draws the HUD and menus larger than the console does. The profile handed out with this version keeps their size."));
+                if (p.Others.Length > 0) notes.Add(Loc.F(p.Others.Length + " other cop" + (p.Others.Length == 1 ? "y was" : "ies were") + " found and not used: {0}.", string.Join("; ", p.Others)));
                 bool trouble = notes.Count > 0;
-                notes.Add("From " + p.Folder + ".");
+                notes.Add(Loc.F("From {0}.", p.Folder));
                 profileNote.Text = string.Join(" ", notes.ToArray());
                 profileNote.ForeColor = trouble ? Theme.Accent : Theme.Dim;
                 return;
@@ -2945,28 +2946,28 @@ namespace Foxhound
             profileNote.ForeColor = Theme.Dim;
             if (p.State == "refused")
             {
-                profileState.Text = "\u2717 Not used: " + p.Why;
+                profileState.Text = Loc.F("\u2717 Not used: {0}", p.Why);
                 profileState.ForeColor = Theme.Accent;
-                profileNote.Text = "File: " + p.File + ". Load a working copy of profile.toml.";
+                profileNote.Text = Loc.F("File: {0}. Load a working copy of profile.toml.", p.File);
             }
             else if (p.State == "error")
             {
-                profileState.Text = "? Could not be checked";
+                profileState.Text = Loc.T("? Could not be checked");
                 profileState.ForeColor = Theme.Accent;
-                profileNote.Text = p.Why;
+                profileNote.Text = Loc.T(p.Why);
             }
             else if (p.State == "unknown" || store.Get("game_exe", "").Length == 0)
             {
-                profileState.Text = "Not checked yet";
+                profileState.Text = Loc.T("Not checked yet");
                 profileState.ForeColor = Theme.Dim;
-                profileNote.Text = "Choose the game folder first.";
+                profileNote.Text = Loc.T("Choose the game folder first.");
             }
             else
             {
-                profileState.Text = "\u2717 Not loaded";
+                profileState.Text = Loc.T("\u2717 Not loaded");
                 profileState.ForeColor = Theme.Accent;
                 profileNote.Text = foundProfile != null
-                    ? "Found " + foundProfile + ": press \"Install found profile\"."
+                    ? Loc.F("Found {0}: press \"Install found profile\".", foundProfile)
                     : "Without it: no 1440p, DLSS, FSR, frame generation or 40/60 fps; BCPack textures show flat grey; lit places flood with white glare. Put profile.toml and bcpack-tables.bin beside Foxhound.exe, or press Load." +
                       (p.Bcpack == "ok" ? " (A BCPack table file was found: textures are unpacked.)" : "");
             }
@@ -2991,10 +2992,10 @@ namespace Foxhound
             foreach (string why in reasons)
             {
                 List<string> n = names[why];
-                string list = n.Count == 1 ? n[0] : string.Join(", ", n.GetRange(0, n.Count - 1).ToArray()) + " and " + n[n.Count - 1];
-                parts.Add(why.Length > 0 ? list + ": " + why : list);
+                string list = n.Count == 1 ? n[0] : string.Join(", ", n.GetRange(0, n.Count - 1).ToArray()) + Loc.T(" and ") + n[n.Count - 1];
+                parts.Add(why.Length > 0 ? list + Loc.T(": ") + Loc.T(why) : list);
             }
-            return "Not applied now: " + string.Join("; ", parts.ToArray()) + ".";
+            return Loc.T("Not applied now: ") + string.Join("; ", parts.ToArray()) + ".";
         }
 
         // One line of what the next run is: output, upscaler, frame generation, frame rate.
@@ -3017,7 +3018,7 @@ namespace Foxhound
                 : fg == "lossless" ? "set up for Lossless Scaling" : "frame generation " + name("framegen");
             string fps = p.FrameRate ? name("fps") : "30 fps";
             const string dot = "  \u00B7  ";
-            return output + dot + up + dot + frames + dot + fps;
+            return Loc.T(output) + dot + Loc.T(up) + dot + Loc.T(frames) + dot + Loc.T(fps);
         }
 
         void PickPreset()
@@ -3147,7 +3148,7 @@ namespace Foxhound
         void LoadProfile()
         {
             string exe = store.Get("game_exe", "");
-            if (exe.Length == 0 || !File.Exists(exe)) { status.Text = "Choose the game folder first."; return; }
+            if (exe.Length == 0 || !File.Exists(exe)) { status.Text = Loc.T("Choose the game folder first."); return; }
             using (OpenFileDialog d = new OpenFileDialog())
             {
                 d.Title = "Title profile: profile.toml (keep bcpack-tables.bin beside it)";
@@ -3162,13 +3163,13 @@ namespace Foxhound
         void Install(string file)
         {
             string exe = store.Get("game_exe", "");
-            if (exe.Length == 0 || !File.Exists(exe)) { status.Text = "Choose the game folder first."; return; }
+            if (exe.Length == 0 || !File.Exists(exe)) { status.Text = Loc.T("Choose the game folder first."); return; }
             if (checking) return;
             bool was = Settings.Profile.Loaded;
             string victory = Victory;
             Dictionary<string, string> env = Settings.ProfileEnvironment(store, here);
             checking = true;
-            status.Text = "Installing the title profile...";
+            status.Text = Loc.T("Installing the title profile...");
             RefreshView();
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -3176,7 +3177,7 @@ namespace Foxhound
                 Ui(delegate
                 {
                     checking = false;
-                    if (p.Loaded) { foundProfile = null; status.Text = "Title profile installed."; }
+                    if (p.Loaded) { foundProfile = null; status.Text = Loc.T("Title profile installed."); }
                     else status.Text = "The title profile was not installed: " + (p.Why.Length > 0 ? p.Why : "it is not found where it was copied") + ".";
                     // (The status check then says what a run will see.)
                     CheckProfile(delegate { if (!was && Settings.Profile.Loaded) AfterProfileLoaded(); });
@@ -3189,8 +3190,8 @@ namespace Foxhound
             store.Set("recommended_for", "profile");
             store.Save();
             if (Recommended.Ask(this, store, card, true, "The title profile is loaded: 1440p, DLSS and the other choices that need it can be used now."))
-                status.Text = "Title profile loaded; the recommended settings are set.";
-            else status.Text = "Title profile loaded.";
+                status.Text = Loc.T("Title profile loaded; the recommended settings are set.");
+            else status.Text = Loc.T("Title profile loaded.");
             RefreshView();
         }
 
@@ -3232,7 +3233,7 @@ namespace Foxhound
         {
             if (!File.Exists(Victory))
             {
-                status.Text = "victory.exe is not beside this launcher. Keep the files of the release together.";
+                status.Text = Loc.T("victory.exe is not beside this launcher. Keep the files of the release together.");
                 return;
             }
             bool upgraded = store.Has("recommended_asked") && store.Get("settings_version", "") != SettingsVersion;
@@ -3249,7 +3250,7 @@ namespace Foxhound
             }
             if (store.Get("shortcut_made", "0") != "1")
             {
-                if (MakeShortcut(here)) status.Text = "A shortcut to this launcher was put on the desktop.";
+                if (MakeShortcut(here)) status.Text = Loc.T("A shortcut to this launcher was put on the desktop.");
                 store.Set("shortcut_made", "1");
             }
             store.Save();
@@ -3268,7 +3269,7 @@ namespace Foxhound
                 if (!hadChoices && !userChose)
                 {
                     Presets.Apply("recommended", store, card);
-                    status.Text = "Settings were chosen for this PC (Recommended). The preset and \"All settings\" change them.";
+                    status.Text = Loc.T("Settings were chosen for this PC (Recommended). The preset and \"All settings\" change them.");
                 }
                 else lead = "These are the recommended settings for this PC; your settings stay unless you agree.";
             }
@@ -3278,7 +3279,7 @@ namespace Foxhound
             if (lead != null)
             {
                 if (playAtOnce) { RefreshView(); return; }
-                if (Recommended.Ask(this, store, card, true, lead)) status.Text = "The recommended settings are set.";
+                if (Recommended.Ask(this, store, card, true, lead)) status.Text = Loc.T("The recommended settings are set.");
             }
             store.Set("recommended_asked", "1");
             store.Set("recommended_for", Settings.Profile.Loaded ? "profile" : "no-profile");
@@ -3308,7 +3309,7 @@ namespace Foxhound
                     store.Set("game_exe", exe);
                     if (store.Get("shortcut_made", "0") != "1")
                     {
-                        if (MakeShortcut(here)) status.Text = "A shortcut to this launcher was put on the desktop.";
+                        if (MakeShortcut(here)) status.Text = Loc.T("A shortcut to this launcher was put on the desktop.");
                         store.Set("shortcut_made", "1");
                     }
                     store.Save();
@@ -3364,17 +3365,17 @@ namespace Foxhound
         {
             if (game != null || loading != null || checking) return;
             store.Save();
-            if (!File.Exists(Victory)) { status.Text = "victory.exe is not beside this launcher."; return; }
+            if (!File.Exists(Victory)) { status.Text = Loc.T("victory.exe is not beside this launcher."); return; }
             string exe = store.Get("game_exe", "");
             if (exe.Length == 0 || !File.Exists(exe)) { PickGame(); return; }
-            status.Text = "Checking the title profile...";
+            status.Text = Loc.T("Checking the title profile...");
             CheckProfile(delegate { PlayChecked(exe); });
         }
 
         void PlayChecked(string exe)
         {
             if (game != null || loading != null) return;
-            status.Text = "";
+            status.Text = Loc.T("");
             // Choices that will not apply are said before the start (0.8.3 dropped them silently): load the profile,
             // play without them, or go back. Not asked again while they and the profile stay the same, if so ticked.
             List<string> lost = Settings.NotApplied(store, card);
@@ -3408,11 +3409,11 @@ namespace Foxhound
             string memory = MemoryCheck.Warning();
             if (memory != null && !prepareOnly && MessageBox.Show(this, memory, "Foxhound", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             string away = D3d12Check.Away(here);
-            if (away != null) { MessageBox.Show(this, away, "Foxhound", MessageBoxButtons.OK, MessageBoxIcon.Warning); status.Text = "victory.exe is not beside Foxhound.exe."; return; }
+            if (away != null) { MessageBox.Show(this, away, "Foxhound", MessageBoxButtons.OK, MessageBoxIcon.Warning); status.Text = Loc.T("victory.exe is not beside Foxhound.exe."); return; }
             bool fetchD3d12 = D3d12Check.Missing(here, store);
             if (fetchD3d12 && MessageBox.Show(this, D3d12Check.Question, "Foxhound", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
-                status.Text = "On Windows 10 the game needs Microsoft's Direct3D 12 runtime beside victory.exe.";
+                status.Text = Loc.T("On Windows 10 the game needs Microsoft's Direct3D 12 runtime beside victory.exe.");
                 return;
             }
             Dictionary<string, string> env = Settings.Environment_(store, card, here);
@@ -3563,12 +3564,22 @@ namespace Foxhound
             i.RedirectStandardOutput = true; i.RedirectStandardError = true;
             i.StandardOutputEncoding = Encoding.UTF8; i.StandardErrorEncoding = Encoding.UTF8;
             i.WorkingDirectory = folder;
+            // Build the child environment ourselves: reading i.EnvironmentVariables copies
+            // NO_PROXY and no_proxy into a case-insensitive StringDictionary and throws.
+            Dictionary<string, string> vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (System.Collections.DictionaryEntry e in System.Environment.GetEnvironmentVariables())
+            {
+                string name = e.Key.ToString();
+                if (!vars.ContainsKey(name)) vars[name] = e.Value == null ? "" : e.Value.ToString();
+            }
             // Switches left over in this session do not reach the run (those it hands on are in `env`).
             List<string> old = new List<string>();
-            foreach (System.Collections.DictionaryEntry e in i.EnvironmentVariables)
-                if (e.Key.ToString().StartsWith("VICTORY_", StringComparison.OrdinalIgnoreCase)) old.Add(e.Key.ToString());
-            foreach (string k in old) i.EnvironmentVariables.Remove(k);
-            foreach (KeyValuePair<string, string> p in env) i.EnvironmentVariables[p.Key] = p.Value;
+            foreach (string name in vars.Keys)
+                if (name.StartsWith("VICTORY_", StringComparison.OrdinalIgnoreCase)) old.Add(name);
+            foreach (string name in old) vars.Remove(name);
+            foreach (KeyValuePair<string, string> p in env) vars[p.Key] = p.Value;
+            System.Reflection.FieldInfo field = typeof(ProcessStartInfo).GetField("_environmentVariables", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            field.SetValue(i, Activator.CreateInstance(field.FieldType, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public, null, new object[] { vars }, null));
             return i;
         }
 
